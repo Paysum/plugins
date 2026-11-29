@@ -2,7 +2,7 @@
 
 namespace IPS\paysum\extensions\nexus\Gateway;
 
-use PaySum\Checkout\Checkout;
+use Paysum\Checkout\Checkout;
 
 defined('\IPS\SUITE_UNIQUE_KEY') || exit;
 
@@ -39,14 +39,14 @@ class _paysum extends \IPS\nexus\Gateway
             'webhook_secret' => trim((string) ($settings['paysum_webhook_secret'] ?? $settings['webhook_secret'] ?? '')),
         ];
         if (strpos($result['api_key'], 'sk_') !== 0 || strpos($result['webhook_secret'], 'whsec_') !== 0) {
-            throw new \InvalidArgumentException('Enter a PaySum store API key and webhook signing secret.');
+            throw new \InvalidArgumentException('Enter a Paysum store API key and webhook signing secret.');
         }
         return $result;
     }
 
     public function paymentScreen(\IPS\nexus\Invoice $invoice, \IPS\nexus\Money $amount, ?\IPS\nexus\Customer $member = null, $recurrings = [], $type = 'checkout')
     {
-        return '<p>Continue to PaySum to pay this invoice.</p>';
+        return '<p>Continue to Paysum to pay this invoice.</p>';
     }
 
     public static function request(string $key, string $id = '', array $data = []): array
@@ -65,7 +65,7 @@ class _paysum extends \IPS\nexus\Gateway
         $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $session = is_string($body) ? json_decode($body, true) : null;
         if ($status !== ($data ? 201 : 200) || !is_array($session)) {
-            throw new \RuntimeException('PaySum did not accept the request.');
+            throw new \RuntimeException('Paysum did not accept the request.');
         }
         return $session;
     }
@@ -75,7 +75,7 @@ class _paysum extends \IPS\nexus\Gateway
         $settings = json_decode($this->settings, true) ?: [];
         $invoice = $transaction->invoice;
         if ($recurrings || (float) $transaction->amount->amountAsString() <= 0) {
-            throw new \LogicException('PaySum supports one-time payments only.');
+            throw new \LogicException('Paysum supports one-time payments only.');
         }
         if (!$transaction->id) {
             $transaction->save();
@@ -86,11 +86,11 @@ class _paysum extends \IPS\nexus\Gateway
         try {
             if (!empty($transaction->gw_id)) {
                 if (!Checkout::sessionId($transaction->gw_id)) {
-                    throw new \RuntimeException('Invalid PaySum session.');
+                    throw new \RuntimeException('Invalid Paysum session.');
                 }
                 $current = self::request($settings['api_key'] ?? '', $transaction->gw_id);
                 if (($current['id'] ?? '') !== $transaction->gw_id || !Checkout::matches($current, $reference, $transaction->amount->currency, $total)) {
-                    throw new \RuntimeException('Invalid PaySum session.');
+                    throw new \RuntimeException('Invalid Paysum session.');
                 }
                 if (($current['status'] ?? '') === 'pending' && Checkout::url($current['url'] ?? null, $transaction->gw_id)) {
                     \IPS\Output::i()->redirect(\IPS\Http\Url::external($current['url']));
@@ -113,12 +113,12 @@ class _paysum extends \IPS\nexus\Gateway
             ]);
             if (!Checkout::url($session['url'] ?? null, $session['id'] ?? null)
                 || !Checkout::matches($session + ['client_reference_id' => $reference], $reference, $transaction->amount->currency, $total)) {
-                throw new \RuntimeException('Invalid PaySum session.');
+                throw new \RuntimeException('Invalid Paysum session.');
             }
             $transaction->gw_id = $session['id'];
             $transaction->save();
         } catch (\RuntimeException $e) {
-            throw new \LogicException('PaySum could not open checkout. Check the store currency and gateway settings.');
+            throw new \LogicException('Paysum could not open checkout. Check the store currency and gateway settings.');
         }
         \IPS\Output::i()->redirect(\IPS\Http\Url::external($session['url']));
     }
@@ -129,7 +129,7 @@ class _paysum extends \IPS\nexus\Gateway
 
     public function void(\IPS\nexus\Transaction $transaction)
     {
-        throw new \LogicException('Cancel or refund the payment in PaySum.');
+        throw new \LogicException('Cancel or refund the payment in Paysum.');
     }
 
     public function extraData(\IPS\nexus\Transaction $transaction)

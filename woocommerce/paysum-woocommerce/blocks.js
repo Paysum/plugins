@@ -1,7 +1,7 @@
 (() => {
     const { title } = window.wc.wcSettings.getSetting('paysum_data', {});
-    const label = title || 'Pay with PaySum';
-    const content = window.wp.element.createElement('span', null, 'Continue to PaySum to pay for your order.');
+    const label = title || 'Pay with Paysum';
+    const content = window.wp.element.createElement('span', null, 'Continue to Paysum to pay for your order.');
     window.wc.wcBlocksRegistry.registerPaymentMethod({
         name: 'paysum',
         label,

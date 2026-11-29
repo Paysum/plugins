@@ -1,4 +1,4 @@
-# PaySum plugins
+# Paysum plugins
 
 Each integration has its own repository with source code and setup instructions.
 

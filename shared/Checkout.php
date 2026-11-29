@@ -1,6 +1,6 @@
 <?php
 
-namespace PaySum\Checkout;
+namespace Paysum\Checkout;
 
 final class Checkout
 {

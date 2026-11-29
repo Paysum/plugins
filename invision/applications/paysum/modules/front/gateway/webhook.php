@@ -3,7 +3,7 @@
 namespace IPS\paysum\modules\front\gateway;
 
 use IPS\paysum\extensions\nexus\Gateway\paysum;
-use PaySum\Checkout\Checkout;
+use Paysum\Checkout\Checkout;
 
 defined('\IPS\SUITE_UNIQUE_KEY') || exit;
 

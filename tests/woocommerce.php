@@ -54,7 +54,7 @@ $responses = [
     [200, $fixture + ['status' => 'pending', 'client_reference_id' => 'woo:12']],
     [200, $fixture + ['status' => 'completed', 'client_reference_id' => 'woo:12']],
 ];
-$gateway = new \PaySum\WooCommerce\Gateway();
+$gateway = new \Paysum\WooCommerce\Gateway();
 $first = $gateway->process_payment(12);
 $second = $gateway->process_payment(12);
 $third = $gateway->process_payment(12);

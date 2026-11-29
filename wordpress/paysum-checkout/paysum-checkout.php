@@ -1,10 +1,10 @@
 <?php
 /*
-Plugin Name: PaySum Checkout
-Description: Add a PaySum payment button to a WordPress page.
+Plugin Name: Paysum Checkout
+Description: Add a Paysum payment button to a WordPress page.
 Version: 0.1.0
 Requires PHP: 7.4
-Author: PaySum
+Author: Paysum
 License: GPL-2.0-or-later
 */
 

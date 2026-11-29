@@ -1,11 +1,11 @@
 <?php
 /*
-Plugin Name: PaySum for WooCommerce
-Description: Accept payments through PaySum hosted checkout.
+Plugin Name: Paysum for WooCommerce
+Description: Accept payments through Paysum hosted checkout.
 Version: 0.1.0
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Author: PaySum
+Author: Paysum
 License: GPL-2.0-or-later
 */
 
@@ -41,7 +41,7 @@ add_action('woocommerce_blocks_payment_method_type_registration', static functio
 
         public function get_payment_method_data()
         {
-            return ['title' => $this->get_setting('title', 'Pay with PaySum')];
+            return ['title' => $this->get_setting('title', 'Pay with Paysum')];
         }
     });
 });
@@ -53,12 +53,12 @@ add_action('plugins_loaded', static function () {
     require_once __DIR__ . '/Checkout.php';
     require_once __DIR__ . '/Gateway.php';
     add_filter('woocommerce_payment_gateways', static function (array $gateways): array {
-        $gateways[] = \PaySum\WooCommerce\Gateway::class;
+        $gateways[] = \Paysum\WooCommerce\Gateway::class;
         return $gateways;
     });
     add_action('woocommerce_api_paysum', static function () {
         $gateway = WC()->payment_gateways()->payment_gateways()['paysum'] ?? null;
-        if (!$gateway instanceof \PaySum\WooCommerce\Gateway) {
+        if (!$gateway instanceof \Paysum\WooCommerce\Gateway) {
             wp_send_json([], 503);
         }
         $gateway->webhook();

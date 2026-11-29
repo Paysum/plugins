@@ -2,7 +2,7 @@
 
 require __DIR__ . '/../shared/Checkout.php';
 
-use PaySum\Checkout\Checkout;
+use Paysum\Checkout\Checkout;
 
 function check(bool $ok): void
 {
