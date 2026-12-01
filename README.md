@@ -6,7 +6,11 @@ Each integration has its own repository with source code and setup instructions.
 | --- | --- |
 | WordPress | [Paysum/wordpress](https://github.com/Paysum/wordpress) |
 | WooCommerce | [Paysum/woocommerce](https://github.com/Paysum/woocommerce) |
+
+WooCommerce supports full and partial refunds for Stripe payments. Enable the **Checkout** and **Checkout refunds** permissions on your store API key, then open a paid order in WooCommerce and choose **Refund via Paysum**. Review pending refunds in Stripe before retrying from WooCommerce. Payments made through other providers need to be refunded using that provider, then recorded in WooCommerce.
 | Invision Community | [Paysum/invision](https://github.com/Paysum/invision) |
 | Shopify | [Paysum/shopify](https://github.com/Paysum/shopify) |
 
-This repository holds the original preview release. Use the repositories above for new installs.
+The [Claude Code plugin](claude/README.md) is maintained in this repository.
+
+This repository also holds the original preview release. Use the repositories above for new installs.

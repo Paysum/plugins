@@ -1,0 +1,11 @@
+{
+  "name": "paysum",
+  "version": "0.1.0",
+  "description": "Order lookup, inventory, coupons, and theme previews for Paysum stores.",
+  "author": {
+    "name": "Paysum"
+  },
+  "homepage": "https://paysum.io",
+  "repository": "https://github.com/Paysum/plugins",
+  "privacyPolicyUrl": "https://paysum.io/legal/privacy"
+}

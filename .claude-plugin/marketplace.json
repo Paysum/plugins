@@ -1,0 +1,16 @@
+{
+  "name": "paysum",
+  "owner": {
+    "name": "Paysum"
+  },
+  "plugins": [
+    {
+      "name": "paysum",
+      "source": "./claude",
+      "description": "Order lookup, inventory, coupons, and theme previews for Paysum stores."
+    }
+  ],
+  "metadata": {
+    "description": "Official Paysum tools for Claude Code."
+  }
+}

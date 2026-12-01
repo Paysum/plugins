@@ -13,6 +13,7 @@ class WC_Payment_Gateway
 function add_action(...$args) {}
 function wc_add_notice(...$args) {}
 function wc_get_order($id) { return $GLOBALS['order']; }
+function sanitize_text_field($value) { return strip_tags($value); }
 function WC() { return new class { public function api_request_url($endpoint) { return 'https://example.org/wc-api/' . $endpoint; } }; }
 function wp_json_encode($value) { return json_encode($value); }
 function is_wp_error($value) { return false; }
@@ -22,6 +23,10 @@ function wp_remote_request($url, $args)
 {
     $GLOBALS['requests'][] = [$url, $args];
     return array_shift($GLOBALS['responses']);
+}
+class WP_Error
+{
+    public function __construct(public $code, public $message) {}
 }
 
 require __DIR__ . '/../shared/Checkout.php';
@@ -41,6 +46,20 @@ $order = new class {
     public function get_meta($name) { return $this->session; }
     public function get_currency() { return 'USD'; }
     public function get_total() { return '29.90'; }
+    public function get_transaction_id() { return $this->paid ? $this->session : ''; }
+    public function get_refunds()
+    {
+        return [
+            new class {
+                public function get_refunded_payment() { return true; }
+                public function get_amount() { return '5.00'; }
+            },
+            new class {
+                public function get_refunded_payment() { return false; }
+                public function get_amount() { return '3.00'; }
+            },
+        ];
+    }
     public function get_order_number() { return '12'; }
     public function get_checkout_payment_url() { return 'https://example.org/pay'; }
     public function update_meta_data($key, $value) { $this->session = $value; }
@@ -66,3 +85,17 @@ if ($first !== ['result' => 'success', 'redirect' => $fixture['url']] || $second
     throw new RuntimeException('WooCommerce checkout check failed.');
 }
 echo "WooCommerce checkout checks passed.\n";
+$responses = [
+    [200, ['id' => 're_test', 'status' => 'succeeded', 'amount' => 3, 'currency' => 'USD']],
+    [409, ['message' => 'Check this refund in Stripe before retrying.']],
+];
+$success = $gateway->process_refund(12, '3.00');
+$pending = $gateway->process_refund(12, '3.00');
+$refundRequest = json_decode($requests[3][1]['body'], true);
+if ($success !== true || !($pending instanceof WP_Error)
+    || $pending->message !== 'Check this refund in Stripe before retrying.'
+    || !str_ends_with($requests[3][0], "/$id/refund")
+    || $refundRequest !== ['amount' => '3.00', 'previous_amount' => '5.00', 'currency' => 'USD', 'client_reference_id' => 'woo:12']) {
+    throw new RuntimeException('WooCommerce refund check failed.');
+}
+echo "WooCommerce refund checks passed.\n";

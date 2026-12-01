@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "store": {
+      "type": "http",
+      "url": "https://paysum.io/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${PAYSUM_API_KEY}"
+      }
+    }
+  }
+}
