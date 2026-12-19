@@ -1,6 +1,6 @@
 # Paysum for Claude Code
 
-The plugin connects Claude Code to one Paysum store. It adds four workflows powered by the store's existing MCP tools.
+The plugin connects Claude Code to one Paysum store. It adds five workflows powered by the store's existing MCP tools.
 
 ## Install
 
@@ -19,6 +19,7 @@ Create a scoped Store API key in **Integrations → API keys**. Set `PAYSUM_API_
 
 | Command | Required scopes |
 | --- | --- |
+| `/paysum:sales` | `analytics:read` |
 | `/paysum:order-lookup` | `store:read`, `orders:read` |
 | `/paysum:restock` | `store:read`, `products:read`, `products:write` |
 | `/paysum:coupon` | `store:read`, `coupons:read`, `coupons:write` |

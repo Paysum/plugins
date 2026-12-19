@@ -7,7 +7,7 @@
     {
       "name": "paysum",
       "source": "./claude",
-      "description": "Order lookup, inventory, coupons, and theme previews for Paysum stores."
+      "description": "Graph sales, check orders, update stock, create coupons and preview themes for Paysum stores."
     }
   ],
   "metadata": {

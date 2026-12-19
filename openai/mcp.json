@@ -1,0 +1,65 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "store": {
+      "type": "streamable-http",
+      "url": "https://paysum.io/api/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://dashboard.paysum.io/oauth/authorize",
+            "tokenUrl": "https://paysum.io/api/oauth-apps/token",
+            "resource": "https://paysum.io/api/mcp",
+            "client": {
+              "mode": "provided",
+              "clientId": "pca_paysum_chatgpt",
+              "tokenEndpointAuthMethod": "none"
+            },
+            "baseScopes": [
+              "store:read"
+            ],
+            "defaultScopes": [
+              "operations:read",
+              "operations:write",
+              "finance:read",
+              "workflows:read",
+              "workflows:write",
+              "reviews:read",
+              "reviews:write",
+              "marketing:read",
+              "marketing:write",
+              "fraud:read",
+              "fraud:write",
+              "shipments:read",
+              "shipments:write",
+              "vip:write",
+              "storefront:read",
+              "storefront:write",
+              "catalog:read",
+              "catalog:write",
+              "content:read",
+              "content:write",
+              "analytics:read",
+              "store:write",
+              "categories:write",
+              "delivery:write",
+              "categories:read",
+              "products:create",
+              "coupons:create",
+              "products:read",
+              "products:write",
+              "orders:read",
+              "order_events:write",
+              "customers:read",
+              "coupons:read",
+              "coupons:write",
+              "themes:read",
+              "themes:write"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "paysum",
+  "version": "0.2.0",
+  "description": "Graph sales and manage a connected Paysum store.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Paysum",
+        "shortDescription": "Graph sales and manage your Paysum store",
+        "longDescription": "Compare revenue and orders, check inventory, create coupons, and edit products and storefront pages. Choose one store and review permissions when connecting.",
+        "developerName": "Paysum",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://paysum.io",
+        "privacyPolicyURL": "https://paysum.io/legal/privacy",
+        "termsOfServiceURL": "https://paysum.io/legal/terms",
+        "defaultPrompt": ["Graph my Paysum sales for the last seven days.", "Which products are low on stock?", "Draft a returns page for my store."],
+        "brandColor": "#165DFF",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}
