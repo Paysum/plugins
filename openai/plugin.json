@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "paysum",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Graph sales and manage a connected Paysum store.",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Paysum",
         "shortDescription": "Graph sales and manage your Paysum store",
-        "longDescription": "Compare revenue and orders, check inventory, create coupons, and edit products and storefront pages. Choose one store and review permissions when connecting.",
+        "longDescription": "Compare revenue and orders, check inventory, create coupons, answer customer tickets, and edit checkout settings or storefront pages. Choose one store and review permissions when connecting.",
         "developerName": "Paysum",
         "category": "Productivity",
         "capabilities": ["Read", "Write"],
