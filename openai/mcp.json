@@ -78,7 +78,15 @@
               "coupons:read",
               "coupons:write",
               "themes:read",
-              "themes:write"
+              "themes:write",
+              "audience:write",
+              "discord_settings:write",
+              "disputes:write",
+              "sourcing:read",
+              "sourcing:write",
+              "team_invites:write",
+              "owner_profile:write",
+              "domain_checks:write"
             ]
           }
         }
