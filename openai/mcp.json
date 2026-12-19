@@ -20,6 +20,15 @@
               "store:read"
             ],
             "defaultScopes": [
+              "access:read",
+              "access:write",
+              "alerts:read",
+              "alerts:write",
+              "owner_summary:read",
+              "mobile_sound:write",
+              "partners:read",
+              "partners:write",
+              "reports:write",
               "mail_settings:read",
               "mail_settings:write",
               "support:read",

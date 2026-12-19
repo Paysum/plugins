@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "paysum",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Graph sales and manage a connected Paysum store.",
   "extensions": {
     "com.openai": {
