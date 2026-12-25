@@ -4,7 +4,7 @@ namespace Paysum\Checkout;
 
 final class Checkout
 {
-    public const ENDPOINT = 'https://api.paysum.io/api/checkout-api/sessions';
+    public const ENDPOINT = 'https://api.paysum.io/v1/checkout/sessions';
 
     public static function sessionId($id): bool
     {
