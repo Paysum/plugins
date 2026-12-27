@@ -143,10 +143,16 @@ final class Gateway extends \WC_Payment_Gateway
                     }
                 }
                 $amount = $amount ?? ((float) $order->get_total() - $previous);
-                if (!is_numeric($amount) || (float) $amount <= 0) {
+                if (!is_numeric($amount) || !is_finite((float) $amount) || (float) $amount <= 0) {
                     throw new \RuntimeException('Enter a positive refund amount.');
                 }
                 $currency = $order->get_currency();
+                $digits = $currency === 'JPY' ? 0 : 2;
+                foreach ([$previous, (float) $amount] as $value) {
+                    if (abs(round($value, $digits) - $value) > 0.0000001) {
+                        throw new \RuntimeException('Check the amount and decimal places for the order currency.');
+                    }
+                }
                 $result = $this->request('POST', $id . '/refund', [
                     'amount' => number_format((float) $amount, 2, '.', ''),
                     'previous_amount' => number_format($previous, 2, '.', ''),
@@ -154,8 +160,8 @@ final class Gateway extends \WC_Payment_Gateway
                     'client_reference_id' => 'woo:' . $order->get_id(),
                 ], 200);
                 if (($result['status'] ?? '') !== 'succeeded' || ($result['currency'] ?? '') !== $currency
-                    || abs((float) ($result['amount'] ?? 0) - (float) $amount) > 0.00001
-                    || !is_string($result['id'] ?? null) || strpos($result['id'], 're_') !== 0) {
+                    || !is_numeric($result['amount'] ?? null) || abs((float) $result['amount'] - (float) $amount) > 0.0000001
+                    || !is_string($result['id'] ?? null) || !preg_match('/^re_[A-Za-z0-9]+$/D', $result['id'])) {
                     throw new \RuntimeException('Paysum could not confirm the Stripe refund. Check Stripe before retrying.');
                 }
                 return true;

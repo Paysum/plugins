@@ -74,6 +74,9 @@ $responses = [
     [200, $fixture + ['status' => 'completed', 'client_reference_id' => 'woo:12']],
 ];
 $gateway = new \Paysum\WooCommerce\Gateway();
+if (!in_array('refunds', $gateway->supports, true) || !($gateway->process_refund(12, 1) instanceof WP_Error) || !empty($requests)) {
+    throw new RuntimeException('An unpaid order must never reach the refund endpoint.');
+}
 $first = $gateway->process_payment(12);
 $second = $gateway->process_payment(12);
 $third = $gateway->process_payment(12);
@@ -97,5 +100,21 @@ if ($success !== true || !($pending instanceof WP_Error)
     || !str_ends_with($requests[3][0], "/$id/refund")
     || $refundRequest !== ['amount' => '3.00', 'previous_amount' => '5.00', 'currency' => 'USD', 'client_reference_id' => 'woo:12']) {
     throw new RuntimeException('WooCommerce refund check failed.');
+}
+foreach ([0, -1, '3.009', 'bad', INF] as $invalid) {
+    if (!($gateway->process_refund(12, $invalid) instanceof WP_Error) || count($requests) !== 5) {
+        throw new RuntimeException('The gateway must not silently round or submit an invalid amount.');
+    }
+}
+$receipt = ['id' => 're_full', 'status' => 'succeeded', 'amount' => 24.9, 'currency' => 'USD'];
+$responses = [[200, $receipt]];
+if ($gateway->process_refund(12) !== true || json_decode($requests[5][1]['body'], true)['amount'] !== '24.90') {
+    throw new RuntimeException('Full refund must exclude prior payment refunds.');
+}
+foreach ([['id' => 're_'], ['status' => 'pending'], ['amount' => 24], ['amount' => '24.90usd'], ['currency' => 'EUR']] as $mismatch) {
+    $responses = [[200, $mismatch + $receipt]];
+    if (!($gateway->process_refund(12) instanceof WP_Error)) {
+        throw new RuntimeException('A mismatched receipt must not confirm a refund.');
+    }
 }
 echo "WooCommerce refund checks passed.\n";
