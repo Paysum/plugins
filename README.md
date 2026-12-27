@@ -11,6 +11,6 @@ WooCommerce supports full and partial refunds for Stripe payments. Enable the **
 | Invision Community | [Paysum/invision](https://github.com/Paysum/invision) |
 | Shopify | [Paysum/shopify](https://github.com/Paysum/shopify) |
 
-The [Claude Code plugin](claude/README.md) is maintained in this repository.
+The [Claude Code plugin](claude/README.md) is maintained in this repository. It includes five [merchant workflows](claude/README.md#workflows) for sales, orders, stock, coupons and theme previews.
 
 This repository also holds the original preview release. Use the repositories above for new installs.

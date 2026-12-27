@@ -1,6 +1,6 @@
 {
   "name": "paysum",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Graph sales, check orders, update stock, create coupons and preview themes for Paysum stores.",
   "author": {
     "name": "Paysum"
