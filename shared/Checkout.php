@@ -6,6 +6,13 @@ final class Checkout
 {
     public const ENDPOINT = 'https://api.paysum.io/v1/checkout/sessions';
 
+    // A lost response must reuse the checkout, even on a different PHP worker.
+    // Only a confirmed closed session starts a new attempt for the same order.
+    public static function attemptKey(string $callback, string $reference, string $previous = ''): string
+    {
+        return 'checkout:' . hash('sha256', $callback . ':' . $reference . ':' . $previous);
+    }
+
     public static function sessionId($id): bool
     {
         return is_string($id) && preg_match('/^cs_[a-f0-9]{32}$/D', $id) === 1;
