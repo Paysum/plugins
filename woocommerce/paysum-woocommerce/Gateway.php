@@ -31,12 +31,15 @@ final class Gateway extends \WC_Payment_Gateway
         return parent::is_available() && $this->get_option('api_key') && $this->get_option('webhook_secret');
     }
 
-    private function request(string $method, string $id = '', array $body = [], int $expected = 0): array
+    private function request(string $method, string $id = '', array $body = [], int $expected = 0, string $attempt = ''): array
     {
         $args = [
             'method' => $method, 'timeout' => 15, 'redirection' => 0,
             'headers' => ['Authorization' => 'Bearer ' . $this->get_option('api_key'), 'Content-Type' => 'application/json'],
         ];
+        if ($attempt !== '') {
+            $args['headers']['Idempotency-Key'] = $attempt;
+        }
         if ($body) {
             $args['body'] = wp_json_encode($body);
         }
@@ -45,7 +48,8 @@ final class Gateway extends \WC_Payment_Gateway
             throw new \RuntimeException('Paysum did not accept the request.');
         }
         $data = json_decode(wp_remote_retrieve_body($result), true);
-        if (wp_remote_retrieve_response_code($result) !== ($expected ?: ($method === 'POST' ? 201 : 200))) {
+        $status = wp_remote_retrieve_response_code($result);
+        if ($status !== ($expected ?: ($method === 'POST' ? 201 : 200)) && !($attempt !== '' && $status === 200)) {
             $message = $expected && is_array($data) && is_string($data['message'] ?? null)
                 ? sanitize_text_field($data['message']) : 'Paysum did not accept the request.';
             throw new \RuntimeException($message);
@@ -99,15 +103,17 @@ final class Gateway extends \WC_Payment_Gateway
                 if ((float) $order->get_total() <= 0) {
                     throw new \RuntimeException('Order total must be positive.');
                 }
+                $callback = WC()->api_request_url('paysum');
+                $attempt = Checkout::attemptKey($callback, $ref, Checkout::sessionId($id) ? $id : '');
                 $session = $this->request('POST', '', [
                     'line_items' => [['name' => 'Order #' . $order->get_order_number(), 'price' => (float) $order->get_total(), 'quantity' => 1]],
                     'client_reference_id' => $ref,
                     'success_url' => $this->get_return_url($order),
                     'cancel_url' => $order->get_checkout_payment_url(),
-                    'webhook_url' => WC()->api_request_url('paysum'),
+                    'webhook_url' => $callback,
                     'disable_coupons' => true,
                     'disable_gift_cards' => true,
-                ]);
+                ], 0, $attempt);
                 $previous = $id;
                 $id = $session['id'] ?? '';
                 if (!Checkout::url($session['url'] ?? null, $id)
@@ -119,6 +125,10 @@ final class Gateway extends \WC_Payment_Gateway
                 }
                 $order->update_meta_data('_paysum_session', $id);
                 $order->save();
+                if (($session['status'] ?? 'pending') !== 'pending') {
+                    // Keep the ID for the normal verified GET path on the next attempt.
+                    throw new \RuntimeException('Reconcile this checkout before retrying.');
+                }
                 return ['result' => 'success', 'redirect' => $session['url']];
             });
         } catch (\RuntimeException $e) {

@@ -62,6 +62,7 @@ $order = new class {
     }
     public function get_order_number() { return '12'; }
     public function get_checkout_payment_url() { return 'https://example.org/pay'; }
+    public function add_meta_data($key, $value) {}
     public function update_meta_data($key, $value) { $this->session = $value; }
     public function save() {}
     public function payment_complete($id) { return $this->paid = $id === $this->session; }
@@ -118,3 +119,27 @@ foreach ([['id' => 're_'], ['status' => 'pending'], ['amount' => 24], ['amount' 
     }
 }
 echo "WooCommerce refund checks passed.\n";
+
+// The initial session may exist even though WooCommerce saw a timeout.
+$order->paid = false;
+$order->session = '';
+$requests = [];
+$nextId = 'cs_' . str_repeat('c', 32);
+$responses = [
+    [504, []],
+    [200, $fixture + ['status' => 'pending']],
+    [200, $fixture + ['status' => 'expired', 'client_reference_id' => 'woo:12']],
+    [201, ['id' => $nextId, 'url' => "https://demo.mypaysum.io/checkout?session=$nextId", 'status' => 'pending'] + $fixture],
+];
+$lost = $gateway->process_payment(12);
+$retried = $gateway->process_payment(12);
+$replacement = $gateway->process_payment(12);
+$attempt = $requests[0][1]['headers']['Idempotency-Key'] ?? '';
+if ($lost['result'] !== 'failure' || $retried !== ['result' => 'success', 'redirect' => $fixture['url']]
+    || $attempt === '' || $attempt !== ($requests[1][1]['headers']['Idempotency-Key'] ?? null)
+    || isset($requests[2][1]['headers']['Idempotency-Key'])
+    || $attempt === ($requests[3][1]['headers']['Idempotency-Key'] ?? $attempt)
+    || $replacement['result'] !== 'success' || $order->session !== $nextId || $responses) {
+    throw new RuntimeException('An uncertain checkout should reuse its key until expiry or cancellation.');
+}
+echo "WooCommerce timeout, replay and replacement passed.\n";

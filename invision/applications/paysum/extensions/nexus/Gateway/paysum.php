@@ -52,11 +52,15 @@ class _paysum extends \IPS\nexus\Gateway
     public static function request(string $key, string $id = '', array $data = []): array
     {
         $ch = curl_init(Checkout::ENDPOINT . ($id !== '' ? '/' . $id : ''));
+        $headers = ['Authorization: Bearer ' . $key, 'Content-Type: application/json'];
+        if ($data) {
+            $headers[] = 'Idempotency-Key: ' . Checkout::attemptKey($data['webhook_url'], $data['client_reference_id']);
+        }
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 15,
             CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Content-Type: application/json'],
+            CURLOPT_HTTPHEADER => $headers,
         ]);
         if ($data) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data, JSON_THROW_ON_ERROR));
@@ -64,7 +68,7 @@ class _paysum extends \IPS\nexus\Gateway
         $body = curl_exec($ch);
         $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $session = is_string($body) ? json_decode($body, true) : null;
-        if ($status !== ($data ? 201 : 200) || !is_array($session)) {
+        if (($status !== 200 && !($data && $status === 201)) || !is_array($session)) {
             throw new \RuntimeException('Paysum did not accept the request.');
         }
         return $session;
@@ -117,6 +121,9 @@ class _paysum extends \IPS\nexus\Gateway
             }
             $transaction->gw_id = $session['id'];
             $transaction->save();
+            if (($session['status'] ?? 'pending') !== 'pending') {
+                throw new \LogicException('Return to the invoice to check this payment before retrying.');
+            }
         } catch (\RuntimeException $e) {
             throw new \LogicException('Paysum could not open checkout. Check the store currency and gateway settings.');
         }
